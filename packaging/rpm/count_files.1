@@ -1,0 +1,40 @@
+.TH COUNT_FILES 1 "December 2026" "count-files 2.0" "User Commands"
+.SH NAME
+count_files \- count files, directories and symbolic links in a directory
+.SH SYNOPSIS
+.B count_files
+[\fIDIR\fR] [\fIEXT\fR] [\fBr\fR]
+.br
+.B count_files
+[\fB\-h\fR | \fB\-\-help\fR | \fB\-v\fR | \fB\-\-version\fR]
+.SH DESCRIPTION
+Counts regular files, directories and symbolic links in a directory
+and prints the total size of the files.
+.SH ARGUMENTS
+.TP
+.I DIR
+Directory to scan. Default: /etc (or DEFAULT_DIR from the config file).
+.TP
+.I EXT
+Count only files with this extension, for example \fBconf\fR.
+.TP
+.B r
+Scan recursively.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show help and exit.
+.TP
+.BR \-v ", " \-\-version
+Show version and exit.
+.SH FILES
+.TP
+.B /etc/count_files.conf
+Default values for DIR, EXT and recursive mode.
+.SH EXAMPLES
+.nf
+count_files /var/log
+count_files /etc conf r
+.fi
+.SH AUTHOR
+Viktoriia Podterhera

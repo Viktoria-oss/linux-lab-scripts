@@ -4,9 +4,31 @@
 
 # Розширений скрипт підрахунку файлів
 
-TARGET_DIR="${1:-/etc}"
-EXT="${2:-}"
-RECURSIVE="${3:-}"
+VERSION="2.0"
+CONFIG_FILE="/etc/count_files.conf"
+
+DEFAULT_DIR="/etc"
+DEFAULT_EXT=""
+DEFAULT_RECURSIVE=""
+[ -f "$CONFIG_FILE" ] && . "$CONFIG_FILE"
+
+usage() {
+    cat << USAGE
+Використання: count_files [-h|--help] [-v|--version] [ДИРЕКТОРІЯ] [РОЗШИРЕННЯ] [r]
+  ДИРЕКТОРІЯ   що сканувати (за замовчуванням $DEFAULT_DIR)
+  РОЗШИРЕННЯ   рахувати лише файли з цим розширенням
+  r            рекурсивний режим
+USAGE
+}
+
+case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -v|--version) echo "count_files $VERSION"; exit 0 ;;
+esac
+
+TARGET_DIR="${1:-$DEFAULT_DIR}"
+EXT="${2:-$DEFAULT_EXT}"
+RECURSIVE="${3:-$DEFAULT_RECURSIVE}"
 
 # Перевірка існування директорії
 if [ ! -d "$TARGET_DIR" ]; then
