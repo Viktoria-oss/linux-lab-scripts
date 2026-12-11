@@ -67,11 +67,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install build tools (with apt cache)
-        uses: awalsh128/cache-apt-pkgs-action@v1
+      - name: Cache apt packages
+        uses: actions/cache@v4
         with:
-          packages: build-essential debhelper devscripts
-          version: 1.0
+          path: ~/apt-cache
+          key: apt-${{ matrix.os }}-v1
+
+      - name: Install build tools
+        run: |
+          mkdir -p "$HOME/apt-cache/partial"
+          sudo apt-get update
+          sudo apt-get install -y -o Dir::Cache::archives="$HOME/apt-cache" build-essential debhelper devscripts
+          sudo chown -R "$USER" "$HOME/apt-cache"
 
       - name: Prepare build directory
         run: |
