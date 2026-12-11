@@ -46,6 +46,22 @@ sudo apt update
 sudo apt install count-files
 ```
 
+## Автоматична збірка (GitHub Actions)
+
+Workflow `.github/workflows/build-packages.yml` при кожному пуші в `main`:
+
+- запускає тести скрипта (`tests/test_count_files.sh`);
+- збирає RPM-пакет для Fedora 44 і 45 та DEB-пакет для Ubuntu 22.04 і 24.04;
+- зберігає пакети як артефакти запуску.
+
+При push  тега виду `v*` (наприклад, `v2.0`) створюється GitHub Release
+з готовими пакетами:
+
+```bash
+git tag v2.0
+git push origin v2.0
+```
+
 ## Автор
 
-Студент групи ПІ-241
+Студент групи ПІ-241 
