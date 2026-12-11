@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        mkdir -p /var/log/count-files
+        echo "$(date) count-files installed" >> /var/log/count-files/install.log
+        echo "count-files is ready. Config: /etc/count_files.conf"
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

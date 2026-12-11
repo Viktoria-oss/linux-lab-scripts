@@ -38,6 +38,14 @@
 (`DEFAULT_DIR`, `DEFAULT_EXT`, `DEFAULT_RECURSIVE`). Аргументи командного
 рядка мають вищий пріоритет за конфігураційний файл.
 
+## Встановлення з PPA
+
+```bash
+sudo add-apt-repository ppa:vikapodtergera/count-files
+sudo apt update
+sudo apt install count-files
+```
+
 ## Автор
 
 Студент групи ПІ-241

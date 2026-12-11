@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove)
+        echo "count-files: removing..."
+        echo "$(date) count-files removed" >> /var/log/count-files/install.log
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0
