@@ -8,7 +8,7 @@ services:
       - "8080:8080"
       - "50000:50000"
     volumes:
-      - jenkins_home:/var/jenkins_home
+      - ${HOME}/jenkins_data:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - jenkins-net
@@ -36,9 +36,6 @@ services:
       - JENKINS_SECRET=${AGENT2_SECRET}
     networks:
       - jenkins-net
-
-volumes:
-  jenkins_home:
 
 networks:
   jenkins-net:
