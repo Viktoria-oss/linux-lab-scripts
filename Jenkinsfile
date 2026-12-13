@@ -27,6 +27,7 @@ pipeline {
             agent {
                 docker {
                     image 'fedora:latest'
+                    label 'built-in'
                     args '-u root'
                 }
             }
@@ -49,6 +50,7 @@ pipeline {
             agent {
                 docker {
                     image 'ubuntu:latest'
+                    label 'built-in'
                     args '-u root'
                 }
             }
@@ -72,6 +74,7 @@ pipeline {
             agent {
                 docker {
                     image 'oraclelinux:8'
+                    label 'built-in'
                     args '-u root'
                 }
             }
@@ -88,6 +91,7 @@ pipeline {
             agent {
                 docker {
                     image 'ubuntu:latest'
+                    label 'built-in'
                     args '-u root'
                 }
             }
