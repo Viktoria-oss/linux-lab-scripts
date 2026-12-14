@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { label 'built-in' }
 
     environment {
         PACKAGE_NAME = 'count-files'
@@ -113,7 +113,7 @@ pipeline {
         failure {
             echo 'Build failed!'
         }
-        always {
+        cleanup {
             cleanWs()
         }
     }
