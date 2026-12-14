@@ -30,52 +30,56 @@ pipeline {
             }
         }
 
-        stage('Build RPM') {
-            agent {
-                docker {
-                    image 'fedora:latest'
-                    reuseNode true
-                    args '-u root'
+        stage('Build Packages') {
+            parallel {
+                stage('Build RPM') {
+                    agent {
+                        docker {
+                            image 'fedora:latest'
+                            reuseNode true
+                            args '-u root'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            dnf install -y rpm-build rpmdevtools
+                            rpmdev-setuptree
+                            mkdir -p ~/rpmbuild/SOURCES/${PACKAGE_NAME}-${PACKAGE_VERSION}
+                            cp count_files.sh packaging/rpm/count_files.1 packaging/rpm/count_files.conf ~/rpmbuild/SOURCES/${PACKAGE_NAME}-${PACKAGE_VERSION}/
+                            cd ~/rpmbuild/SOURCES
+                            tar czvf ${PACKAGE_NAME}-${PACKAGE_VERSION}.tar.gz ${PACKAGE_NAME}-${PACKAGE_VERSION}
+                            cp ${WORKSPACE}/packaging/rpm/count-files.spec ~/rpmbuild/SPECS/
+                            rpmbuild -ba --define "build_number ${BUILD_NUMBER}" ~/rpmbuild/SPECS/count-files.spec
+                            cp ~/rpmbuild/RPMS/noarch/*.rpm ${WORKSPACE}/
+                        '''
+                    }
                 }
-            }
-            steps {
-                sh '''
-                    dnf install -y rpm-build rpmdevtools
-                    rpmdev-setuptree
-                    mkdir -p ~/rpmbuild/SOURCES/${PACKAGE_NAME}-${PACKAGE_VERSION}
-                    cp count_files.sh packaging/rpm/count_files.1 packaging/rpm/count_files.conf ~/rpmbuild/SOURCES/${PACKAGE_NAME}-${PACKAGE_VERSION}/
-                    cd ~/rpmbuild/SOURCES
-                    tar czvf ${PACKAGE_NAME}-${PACKAGE_VERSION}.tar.gz ${PACKAGE_NAME}-${PACKAGE_VERSION}
-                    cp ${WORKSPACE}/packaging/rpm/count-files.spec ~/rpmbuild/SPECS/
-                    rpmbuild -ba --define "build_number ${BUILD_NUMBER}" ~/rpmbuild/SPECS/count-files.spec
-                    cp ~/rpmbuild/RPMS/noarch/*.rpm ${WORKSPACE}/
-                '''
-            }
-        }
 
-        stage('Build DEB') {
-            agent {
-                docker {
-                    image 'ubuntu:latest'
-                    reuseNode true
-                    args '-u root'
+                stage('Build DEB') {
+                    agent {
+                        docker {
+                            image 'ubuntu:latest'
+                            reuseNode true
+                            args '-u root'
+                        }
+                    }
+                    steps {
+                        sh '''
+                            apt-get update
+                            apt-get install -y build-essential debhelper devscripts
+                            mkdir -p build/${PACKAGE_NAME}-${DEB_VERSION}
+                            cp count_files.sh build/${PACKAGE_NAME}-${DEB_VERSION}/
+                            cp packaging/rpm/count_files.conf build/${PACKAGE_NAME}-${DEB_VERSION}/
+                            cp -r packaging/deb/debian build/${PACKAGE_NAME}-${DEB_VERSION}/
+                            chmod +x build/${PACKAGE_NAME}-${DEB_VERSION}/debian/rules
+                            cd build/${PACKAGE_NAME}-${DEB_VERSION}
+                            BASE_VER=$(dpkg-parsechangelog -S Version)
+                            DEBFULLNAME="Viktoriia Podterhera" DEBEMAIL="vikapodtergera@gmail.com" dch --newversion "${BASE_VER}+build${BUILD_NUMBER}" --distribution unstable "Jenkins build ${BUILD_NUMBER}"
+                            dpkg-buildpackage -us -uc -b
+                            cp ../*.deb ${WORKSPACE}/
+                        '''
+                    }
                 }
-            }
-            steps {
-                sh '''
-                    apt-get update
-                    apt-get install -y build-essential debhelper devscripts
-                    mkdir -p build/${PACKAGE_NAME}-${DEB_VERSION}
-                    cp count_files.sh build/${PACKAGE_NAME}-${DEB_VERSION}/
-                    cp packaging/rpm/count_files.conf build/${PACKAGE_NAME}-${DEB_VERSION}/
-                    cp -r packaging/deb/debian build/${PACKAGE_NAME}-${DEB_VERSION}/
-                    chmod +x build/${PACKAGE_NAME}-${DEB_VERSION}/debian/rules
-                    cd build/${PACKAGE_NAME}-${DEB_VERSION}
-                    BASE_VER=$(dpkg-parsechangelog -S Version)
-                    DEBFULLNAME="Viktoriia Podterhera" DEBEMAIL="vikapodtergera@gmail.com" dch --newversion "${BASE_VER}+build${BUILD_NUMBER}" --distribution unstable "Jenkins build ${BUILD_NUMBER}"
-                    dpkg-buildpackage -us -uc -b
-                    cp ../*.deb ${WORKSPACE}/
-                '''
             }
         }
 
