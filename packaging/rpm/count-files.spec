@@ -1,6 +1,6 @@
 Name:           count-files
 Version:        2.0
-Release:        1%{?dist}
+Release:        %{?build_number}%{!?build_number:1}%{?dist}
 Summary:        Script to count files in a directory
 
 License:        MIT

@@ -47,7 +47,7 @@ pipeline {
                     cd ~/rpmbuild/SOURCES
                     tar czvf ${PACKAGE_NAME}-${PACKAGE_VERSION}.tar.gz ${PACKAGE_NAME}-${PACKAGE_VERSION}
                     cp ${WORKSPACE}/packaging/rpm/count-files.spec ~/rpmbuild/SPECS/
-                    rpmbuild -ba ~/rpmbuild/SPECS/count-files.spec
+                    rpmbuild -ba --define "build_number ${BUILD_NUMBER}" ~/rpmbuild/SPECS/count-files.spec
                     cp ~/rpmbuild/RPMS/noarch/*.rpm ${WORKSPACE}/
                 '''
             }
@@ -71,6 +71,8 @@ pipeline {
                     cp -r packaging/deb/debian build/${PACKAGE_NAME}-${DEB_VERSION}/
                     chmod +x build/${PACKAGE_NAME}-${DEB_VERSION}/debian/rules
                     cd build/${PACKAGE_NAME}-${DEB_VERSION}
+                    BASE_VER=$(dpkg-parsechangelog -S Version)
+                    DEBFULLNAME="Viktoriia Podterhera" DEBEMAIL="vikapodtergera@gmail.com" dch --newversion "${BASE_VER}+build${BUILD_NUMBER}" --distribution unstable "Jenkins build ${BUILD_NUMBER}"
                     dpkg-buildpackage -us -uc -b
                     cp ../*.deb ${WORKSPACE}/
                 '''
