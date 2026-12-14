@@ -134,9 +134,35 @@ pipeline {
         success {
             archiveArtifacts artifacts: '*.rpm, *.deb'
             echo 'Build completed successfully!'
+
+            emailext(
+                to: 'vikapodtergera@gmail.com',
+                subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                mimeType: 'text/html',
+                body: """
+                    <h2>Build completed successfully!</h2>
+                    <p>Job: ${env.JOB_NAME}</p>
+                    <p>Build: #${env.BUILD_NUMBER}</p>
+                    <p>Result: SUCCESS</p>
+                    <p><a href="${env.BUILD_URL}">Open build in Jenkins</a></p>
+                """
+            )
         }
         failure {
             echo 'Build failed!'
+
+            emailext(
+                to: 'vikapodtergera@gmail.com',
+                subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                mimeType: 'text/html',
+                body: """
+                    <h2>Build failed!</h2>
+                    <p>Job: ${env.JOB_NAME}</p>
+                    <p>Build: #${env.BUILD_NUMBER}</p>
+                    <p>Result: FAILURE</p>
+                    <p><a href="${env.BUILD_URL}console">Open build console</a></p>
+                """
+            )
         }
         cleanup {
             cleanWs()
