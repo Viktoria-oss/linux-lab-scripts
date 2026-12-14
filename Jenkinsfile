@@ -112,6 +112,18 @@ pipeline {
                 '''
             }
         }
+
+        stage('Tag Release') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+                    sh '''
+                        TAG="jenkins-${PACKAGE_VERSION}-build${BUILD_NUMBER}"
+                        git -c user.name="Jenkins" -c user.email="jenkins@localhost" tag -a "$TAG" -m "Jenkins build ${BUILD_NUMBER}"
+                        git push "https://${GIT_USER}:${GIT_TOKEN}@github.com/Viktoria-oss/linux-lab-scripts.git" "$TAG"
+                    '''
+                }
+            }
+        }
     }
 
     post {
