@@ -9,7 +9,7 @@
 - `tests/` - тести скрипта
 - `packaging/rpm/` - файли для збірки RPM-пакета (spec, man-сторінка, конфігурація)
 - `packaging/deb/` - файли для збірки DEB-пакета
-- `docs/` - документація (порівняння RPM і DEB)
+- `docs/` - документація (порівняння RPM і DEB, налаштування Jenkins)
 - `.github/workflows/` - workflow GitHub Actions
 - `Jenkinsfile` - опис Jenkins Pipeline
 - `docker-compose.yml`, `jenkins/` - Docker-середовище Jenkins (master і агенти)
@@ -70,6 +70,8 @@ git push origin v2.0
 ## Jenkins CI/CD Pipeline
 
 Для автоматизації збирання та публікації пакетів налаштовано Jenkins Pipeline.
+
+Налаштування середовища, завдання та відхилення від методички описані в [docs/jenkins-setup.md](docs/jenkins-setup.md).
 
 Pipeline виконує такі етапи:
 
