@@ -117,6 +117,43 @@ pipeline {
             }
         }
 
+        stage('Publish Packages') {
+            steps {
+                sh """
+                    set -eu
+
+                    mkdir -p /var/package-repository/deb
+                    mkdir -p /var/package-repository/rpm
+
+                    cp ./*.deb /var/package-repository/deb/
+                    cp ./*.rpm /var/package-repository/rpm/
+
+                    docker run --rm \
+                        -v linux-lab-scripts_package-repository:/repo \
+                        debian:stable-slim sh -c '
+                            apt-get update &&
+                            apt-get install -y --no-install-recommends dpkg-dev &&
+                            cd /repo/deb &&
+                            dpkg-scanpackages --multiversion . /dev/null > Packages &&
+                            gzip -9c Packages > Packages.gz &&
+                            rm Packages &&
+                            chown -R 1000:1000 /repo/deb
+                        '
+
+                    docker run --rm \
+                        -v linux-lab-scripts_package-repository:/repo \
+                        fedora:latest sh -c '
+                            dnf install -y createrepo_c &&
+                            createrepo_c --update /repo/rpm &&
+                            chown -R 1000:1000 /repo/rpm
+                        '
+
+                    echo "DEB and RPM packages published successfully."
+                """
+            }
+        }
+
+
         stage('Tag Release') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
