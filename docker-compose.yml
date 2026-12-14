@@ -6,6 +6,9 @@ services:
     container_name: jenkins-master
     group_add:
       - "${DOCKER_GID}"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     ports:
       - "8080:8080"
       - "8443:8443"
