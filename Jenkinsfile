@@ -23,6 +23,13 @@ pipeline {
             }
         }
 
+        stage('ShellCheck') {
+            agent { label 'shellcheck' }
+            steps {
+                sh 'shellcheck -e SC1090 count_files.sh tests/test_count_files.sh'
+            }
+        }
+
         stage('Build RPM') {
             agent {
                 docker {
